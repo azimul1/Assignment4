@@ -1,0 +1,754 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobTrack - Application Dashboard</title>
+    <style>
+        /* --- CSS Reset & Variables --- */
+        :root {
+            --primary: #18A0FB; /* Figma Blue */
+            --bg-body: #F0F2F5;
+            --bg-card: #FFFFFF;
+            --text-main: #333333;
+            --text-secondary: #666666;
+            --border-color: #E5E5E5;
+            --success: #10B981;
+            --danger: #EF4444;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 4rem;
+        }
+
+        /* --- Layout & Container --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- Dashboard Header --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* --- Stats Cards --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .stat-info h3 {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stat-info p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* --- Section Header & Tabs --- */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .job-count-badge {
+            background: var(--text-main);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            background: #E4E6EB;
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--bg-card);
+            color: var(--text-main);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* --- Job Cards Grid --- */
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .job-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 24px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .job-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-color);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .company-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            background-color: #eee;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+
+        .delete-btn:hover {
+            color: var(--danger);
+        }
+
+        .job-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .company-name {
+            font-size: 0.95rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .job-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .job-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .action-btn {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .btn-interview {
+            color: var(--success);
+            border-color: var(--success);
+        }
+        
+        .btn-interview:hover {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-interview.active {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-rejected {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .btn-rejected:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-rejected.active {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* --- Empty State --- */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            grid-column: 1 / -1;
+            display: flex; /* Hidden by default via JS logic */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-subtitle {
+            color: var(--text-secondary);
+        }
+
+        /* --- Toast Notification --- */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* --- Documentation / Readme Section --- */
+        .readme-section {
+            margin-top: 60px;
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+        }
+        .readme-section h2 {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .readme-section article {
+            margin-bottom: 20px;
+        }
+        .readme-section h4 {
+            margin-top: 15px;
+            color: var(--primary);
+        }
+        .readme-section p {
+            margin-top: 5px;
+            color: var(--text-secondary);
+        }
+        .readme-section code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #d63384;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .tabs {
+                width: 100%;
+            }
+            .tab-btn {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="brand">
+                <div class="brand-icon">J</div>
+                <span>JobTrack</span>
+            </div>
+            <!-- User Avatar Placeholder -->
+            <img src="https://picsum.photos/seed/user/40/40" alt="Profile" style="border-radius: 50%;">
+        </header>
+
+        <!-- Dashboard Stats -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #E0F2FE; color: var(--primary);">
+                    📂
+                </div>
+                <div class="stat-info">
+                    <h3>Total Jobs</h3>
+                    <p id="total-jobs-count">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #D1FAE5; color: var(--success);">
+                    📞
+                </div>
+                <div class="stat-info">
+                    <h3>Interviews</h3>
+                    <p id="interview-count">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #FEE2E2; color: var(--danger);">
+                    🚫
+                </div>
+                <div class="stat-info">
+                    <h3>Rejected</h3>
+                    <p id="rejected-count">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Available Jobs Section -->
+        <main>
+            <div class="section-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <h2 class="section-title">Available Jobs</h2>
+                    <span id="tab-count-badge" class="job-count-badge">0</span>
+                </div>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('all')">All</button>
+                    <button class="tab-btn" onclick="switchTab('interview')">Interview</button>
+                    <button class="tab-btn" onclick="switchTab('rejected')">Rejected</button>
+                </div>
+            </div>
+
+            <div id="jobs-container" class="jobs-grid">
+                <!-- Job Cards will be injected here via JS -->
+            </div>
+        </main>
+
+        <!-- Documentation Section (Readme) -->
+        <section class="readme-section">
+            <h2>Project Documentation (Readme)</h2>
+            
+            <article>
+                <h4>1. What is the difference between getElementById, getElementsByClassName, and querySelector / querySelectorAll?</h4>
+                <p><strong>getElementById:</strong> Returns a single Element object representing the element whose id property matches the specified string. It is the fastest method. <br>
+                <strong>getElementsByClassName:</strong> Returns a live HTMLCollection of elements with the given class name. It is a collection, so you must access items by index (e.g., <code>[0]</code>). <br>
+                <strong>querySelector:</strong> Returns the first Element within the document that matches the specified selector, or group of selectors. <br>
+                <strong>querySelectorAll:</strong> Returns a static (not live) NodeList representing a list of the document's elements that match the specified group of selectors.</p>
+            </article>
+
+            <article>
+                <h4>2. How do you create and insert a new element into the DOM?</h4>
+                <p>You can create an element using <code>document.createElement('tagName')</code>. Once created and configured (adding text, classes, etc.), you can insert it using methods like <code>appendChild(child)</code> to add it as the last child of a parent node, or <code>insertBefore(newNode, referenceNode)</code>. In modern JavaScript, you can also use <code>parent.insertAdjacentElement('beforeend', newElement)</code>.</p>
+            </article>
+
+            <article>
+                <h4>3. What is Event Bubbling? And how does it work?</h4>
+                <p>Event Bubbling is a phase of event propagation in the DOM where an event starts at the most specific element (the target) and then flows upwards toward the least specific element (the document root or body). For example, if you click a button inside a div, the click event fires on the button first, then the div, then its parent, and so on.</p>
+            </article>
+
+            <article>
+                <h4>4. What is Event Delegation in JavaScript? Why is it useful?</h4>
+                <p>Event Delegation is a technique where you attach a single event listener to a parent element to handle events for all of its children. Instead of adding listeners to every individual item (like 100 list items), you add one to the list (ul) and check <code>event.target</code> to see which item was clicked. It is useful for performance (less memory usage) and for handling dynamically added elements that didn't exist when the page loaded.</p>
+            </article>
+
+            <article>
+                <h4>5. What is the difference between preventDefault() and stopPropagation() methods?</h4>
+                <p><strong>preventDefault():</strong> Cancels the event if it is cancelable, meaning the default action that belongs to the event will not occur (e.g., preventing a form submission or preventing a link from navigating). <br>
+                <strong>stopPropagation():</strong> Prevents further propagation of the current event in the capturing and bubbling phases. It stops the event from reaching other listeners on the same element or parent elements, but it does not stop the browser's default behavior.</p>
+            </article>
+        </section>
+    </div>
+
+    <!-- Toast Notification Element -->
+    <div id="toast" class="toast">Action Successful</div>
+
+    <script>
+        // --- Initial Data ---
+        const initialJobs = [
+            {
+                id: 1,
+                company: "TechFlow Systems",
+                position: "Frontend Developer",
+                location: "San Francisco, CA",
+                type: "Full-time",
+                salary: "$110k - $140k",
+                description: "Looking for a skilled React developer to build responsive web applications and collaborate with UX designers.",
+                status: "all" // 'all', 'interview', 'rejected'
+            },
+            {
+                id: 2,
+                company: "CloudNine Solutions",
+                position: "UI/UX Designer",
+                location: "Remote",
+                type: "Contract",
+                salary: "$80k - $100k",
+                description: "Design intuitive user interfaces for our SaaS platform. Proficiency in Figma is required.",
+                status: "all"
+            },
+            {
+                id: 3,
+                company: "GreenLeaf Energy",
+                position: "Project Manager",
+                location: "Austin, TX",
+                type: "Full-time",
+                salary: "$95k - $120k",
+                description: "Lead cross-functional teams to deliver sustainable energy projects on time and within budget.",
+                status: "all"
+            },
+            {
+                id: 4,
+                company: "DataPulse Analytics",
+                position: "Data Scientist",
+                location: "New York, NY",
+                type: "Full-time",
+                salary: "$130k - $160k",
+                description: "Analyze large datasets to provide actionable business insights. Experience with Python and SQL is a must.",
+                status: "all"
+            },
+            {
+                id: 5,
+                company: "FinGuard Inc.",
+                position: "Backend Engineer",
+                location: "Chicago, IL",
+                type: "Full-time",
+                salary: "$115k - $145k",
+                description: "Develop secure and scalable APIs for our fintech products. Knowledge of Node.js and databases required.",
+                status: "all"
+            },
+            {
+                id: 6,
+                company: "Creative Minds",
+                position: "Marketing Specialist",
+                location: "London, UK",
+                type: "Part-time",
+                salary: "$40k - $55k",
+                description: "Execute digital marketing campaigns and manage social media presence for various clients.",
+                status: "all"
+            },
+            {
+                id: 7,
+                company: "AutoDrive",
+                position: "Machine Learning Engineer",
+                location: "Palo Alto, CA",
+                type: "Full-time",
+                salary: "$150k - $200k",
+                description: "Work on computer vision algorithms for autonomous vehicles. Strong math background preferred.",
+                status: "all"
+            },
+            {
+                id: 8,
+                company: "HealthBridge",
+                position: "Product Owner",
+                location: "Boston, MA",
+                type: "Full-time",
+                salary: "$120k - $150k",
+                description: "Define product vision and roadmap for healthcare software solutions. Bridge the gap between tech and business.",
+                status: "all"
+            }
+        ];
+
+        // --- State Management ---
+        let jobs = [...initialJobs];
+        let currentTab = 'all';
+
+        // --- DOM Elements ---
+        const jobsContainer = document.getElementById('jobs-container');
+        const totalCountEl = document.getElementById('total-jobs-count');
+        const interviewCountEl = document.getElementById('interview-count');
+        const rejectedCountEl = document.getElementById('rejected-count');
+        const tabCountBadge = document.getElementById('tab-count-badge');
+        const toastEl = document.getElementById('toast');
+        const tabButtons = document.querySelectorAll('.tab-btn');
+
+        // --- Functions ---
+
+        // 1. Render Jobs based on current tab
+        function renderJobs() {
+            jobsContainer.innerHTML = '';
+            
+            // Filter jobs based on status
+            const filteredJobs = jobs.filter(job => {
+                if (currentTab === 'all') return true;
+                return job.status === currentTab;
+            });
+
+            // Update Section Count Badge
+            tabCountBadge.textContent = filteredJobs.length;
+
+            // Handle Empty State
+            if (filteredJobs.length === 0) {
+                const emptyStateHtml = `
+                    <div class="empty-state">
+                        <img src="https://picsum.photos/seed/empty/100/100?grayscale" class="empty-icon" alt="Empty">
+                        <h3 class="empty-title">No Jobs Available</h3>
+                        <p class="empty-subtitle">There are currently no jobs in this category.</p>
+                    </div>
+                `;
+                jobsContainer.innerHTML = emptyStateHtml;
+                return;
+            }
+
+            // Generate Cards
+            filteredJobs.forEach(job => {
+                const card = document.createElement('div');
+                card.className = 'job-card';
+                
+                // Determine button active states
+                const intActive = job.status === 'interview' ? 'active' : '';
+                const rejActive = job.status === 'rejected' ? 'active' : '';
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <img src="https://picsum.photos/seed/${job.company}/100/100" alt="${job.company}" class="company-logo">
+                        <button class="delete-btn" onclick="deleteJob(${job.id})" title="Delete Job">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <h3 class="job-title">${job.position}</h3>
+                    <div class="company-name">${job.company}</div>
+                    
+                    <div class="job-details">
+                        <span class="detail-item">📍 ${job.location}</span>
+                        <span class="detail-item">💼 ${job.type}</span>
+                        <span class="detail-item">💵 ${job.salary}</span>
+                    </div>
+
+                    <p class="job-description">${job.description}</p>
+
+                    <div class="card-actions">
+                        <button class="action-btn btn-interview ${intActive}" onclick="updateStatus(${job.id}, 'interview')">
+                            Interview
+                        </button>
+                        <button class="action-btn btn-rejected ${rejActive}" onclick="updateStatus(${job.id}, 'rejected')">
+                            Rejected
+                        </button>
+                    </div>
+                `;
+                jobsContainer.appendChild(card);
+            });
+        }
+
+        // 2. Update Dashboard Stats
+        function updateStats() {
+            totalCountEl.textContent = jobs.length;
+            interviewCountEl.textContent = jobs.filter(j => j.status === 'interview').length;
+            rejectedCountEl.textContent = jobs.filter(j => j.status === 'rejected').length;
+        }
+
+        // 3. Switch Tabs
+        window.switchTab = function(tabName) {
+            currentTab = tabName;
+            
+            // Update Tab UI
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.innerText.toLowerCase() === tabName || (tabName === 'all' && btn.innerText === 'All')) {
+                    btn.classList.add('active');
+                }
+            });
+
+            renderJobs();
+        };
+
+        // 4. Handle Status Change (Interview/Rejected)
+        window.updateStatus = function(id, newStatus) {
+            const jobIndex = jobs.findIndex(j => j.id === id);
+            if (jobIndex > -1) {
+                const job = jobs[jobIndex];
+                
+                // Toggle Logic: If clicking the same status that is already active, revert to 'all'
+                // Otherwise, switch to the new status.
+                if (job.status === newStatus) {
+                    job.status = 'all'; // Revert
+                    showToast(`Job status reset to Pending`);
+                } else {
+                    job.status = newStatus;
+                    showToast(`Job moved to ${newStatus.charAt(0).toUpperCase() + newStatus.slice(1)}`);
+                }
+
+                updateStats();
+                // If we are currently on a tab that the job no longer belongs to, 
+                // we want to render immediately so the card disappears/moves visually.
+                // However, if we are on 'All', it just updates the button styles.
+                renderJobs();
+            }
+        };
+
+        // 5. Handle Delete
+        window.deleteJob = function(id) {
+            // Confirm before delete (optional, but good UX. I'll just do it for this requirement)
+            // Stop propagation to prevent triggering card click events if we had any
+            if(event) event.stopPropagation();
+            
+            jobs = jobs.filter(j => j.id !== id);
+            updateStats();
+            renderJobs();
+            showToast("Job deleted successfully");
+        };
+
+        // Utility: Show Toast
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.add('show');
+            setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 3000);
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStats();
+            renderJobs();
+        });
+
+    </script>
+</body>
+</html>
